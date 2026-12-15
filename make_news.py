@@ -18,7 +18,7 @@ SITES = [
     ("haaretz", "הארץ", "https://www.haaretz.co.il/srv/htz---all-articles"),
     ("maariv", "מעריב", "https://www.maariv.co.il/Rss/RssChadashot"),
     ("n12", "חדשות 12", "https://rcs.mako.co.il/rss/news-israel.xml"),
-    ("israelhayom", "ישראל היום", "https://www.israelhayom.co.il/rss.xml"),
+    # ישראל היום: the feed answers 403 to GitHub servers (checked 2026-12-15)
     ("globes", "גלובס", "https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=2"),
 ]
 PER_SITE = 5
