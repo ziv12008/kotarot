@@ -1,0 +1,48 @@
+<!doctype html><html dir="rtl" lang="he"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>בונים את הקיצור "כותרות"</title>
+<style>body{font-family:system-ui;max-width:600px;margin:auto;padding:16px;line-height:1.6}
+code{direction:ltr;unicode-bidi:embed;background:#eee;padding:2px 5px;border-radius:4px;user-select:all;word-break:break-all}
+li{margin-bottom:10px}h2{margin-top:28px}.box{background:#f5f5f5;padding:10px;border-radius:8px}</style>
+<h1>בונים את הקיצור "כותרות"</h1>
+<p>פעם אחת, בערך 10 דקות. אחרי זה: "היי סירי, כותרות".</p>
+<p class="box">את שמות הפעולות מחפשים בשורת החיפוש שבתחתית מסך העריכה. אם האייפון בעברית, השם בעברית דומה. כתובת שנמצאת במסגרת אפורה מסמנים בלחיצה אחת ומעתיקים.</p>
+
+<h2>1. פותחים קיצור חדש</h2>
+<ol><li>אפליקציית <b>קיצורים</b>, ואז <b>+</b> למעלה.</li>
+<li>למעלה לוחצים על השם וקוראים לו <b>כותרות</b>.</li></ol>
+
+<h2>2. האתרים שלי</h2>
+<ol><li>פעולה <b>List</b> (רשימה). רושמים בה שלוש שורות, כל אתר בשורה: <code>ynet</code> <code>haaretz</code> <code>maariv</code></li>
+<li>אתרים נוספים שאפשר להחליף אליהם: <code>n12</code> (חדשות 12) <code>globes</code> (גלובס)</li></ol>
+
+<h2>3. התפריט</h2>
+<ol><li>פעולה <b>Choose from Menu</b> (בחר מתפריט). בשאלה כותבים <b>מה לשמוע?</b></li>
+<li>שלוש אפשרויות: <b>הכול</b>, <b>אתר אחד</b>, <b>כותרת אחת</b>.</li></ol>
+<p>מתחת לכל אפשרות נכנסות הפעולות שלה (גוררים אותן לשם):</p>
+
+<h2>4. תחת "הכול"</h2>
+<ol><li><b>Repeat with Each</b> (חזור עם כל פריט). לוחצים על המשתנה שבו ובוחרים <b>List</b> מצעד 2.</li>
+<li>בתוך הלולאה: <b>Text</b>, ובו <code>https://ziv12008.github.io/kotarot/</code> ואחריו המשתנה <b>Repeat Item</b> ואחריו <code>.txt</code></li>
+<li><b>Get Contents of URL</b> (קבל תוכן של URL)</li>
+<li><b>Split Text</b> (פצל טקסט), לפי <b>New Lines</b> (שורות חדשות)</li>
+<li>עוד <b>Repeat with Each</b> על התוצאה, ובתוכו: <b>Get Contents of URL</b> ואחריו <b>Play Sound</b> (נגן צליל)</li></ol>
+
+<h2>5. תחת "אתר אחד"</h2>
+<ol><li><b>Choose from List</b> (בחר מרשימה) על <b>List</b> מצעד 2.</li>
+<li><b>Text</b> עם <code>https://ziv12008.github.io/kotarot/</code> ואחריו <b>Chosen Item</b> ואחריו <code>.txt</code></li>
+<li>אותו המשך כמו בהכול: <b>Get Contents of URL</b>, <b>Split Text</b>, <b>Repeat with Each</b>, ובתוכו <b>Get Contents of URL</b> ו-<b>Play Sound</b>.</li></ol>
+
+<h2>6. תחת "כותרת אחת"</h2>
+<ol><li><b>Choose from List</b> על <b>List</b> מצעד 2.</li>
+<li><b>Text</b> עם <code>https://ziv12008.github.io/kotarot/</code> ואחריו <b>Chosen Item</b> ואחריו <code>.json</code></li>
+<li><b>Get Contents of URL</b></li>
+<li><b>Choose from List</b> על התוצאה. מוצגות הכותרות.</li>
+<li><b>Get Dictionary Value</b> (קבל ערך מילון): ערך עבור המפתח <b>Chosen Item</b>, מתוך <b>Contents of URL</b> מצעד 3.</li>
+<li><b>Get Contents of URL</b> ואחריו <b>Play Sound</b>.</li></ol>
+
+<h2>7. לנהיגה ולשיתוף</h2>
+<ol><li>בודקים: <b>▶</b> למטה. אם כותרת מתחילה לפני שהקודמת נגמרה, מוסיפים <b>Wait</b> של שנייה אחרי Play Sound.</li>
+<li>כפתור אחד: הגדרות, <b>כפתור פעולה</b>, <b>קיצור</b>, <b>כותרות</b> (באייפון 15 Pro ומעלה).</li>
+<li>שיתוף לאבא ולחברים: לחיצה ארוכה על הקיצור, <b>שתף</b>, <b>Copy iCloud Link</b>.</li></ol>
+<p><a href="./">← לדף הכותרות</a></p>
+</html>

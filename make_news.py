@@ -6,7 +6,7 @@ site/<slug>.txt          the site's MP3 URLs in order, one per line  -> "read me
 site/all.txt             every site in order                        -> "full review"
 site/<slug>.json         {headline: MP3 URL}                         -> "pick one headline"
 """
-import asyncio, datetime, html, json, os, re, sys, urllib.request, xml.etree.ElementTree as ET
+import asyncio, datetime, shutil, html, json, os, re, sys, urllib.request, xml.etree.ElementTree as ET
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -75,12 +75,13 @@ async def main():
         sections.append(section)
     if not sections:
         sys.exit("no site worked")
+    shutil.copy(Path(__file__).with_name("setup.html"), OUT / "setup.html")
     (OUT / "all.txt").write_text("\n".join(all_urls), encoding="utf-8")
     (OUT / "index.html").write_text(
         "<!doctype html><html dir='rtl' lang='he'><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width,initial-scale=1'><title>כותרות</title>"
         "<body style='font-family:system-ui;max-width:600px;margin:auto;padding:16px'>"
-        f"<h1>הכותרות נכון ל-{t:%H:%M}</h1>{''.join(sections)}</body></html>", encoding="utf-8")
+        f"<h1>הכותרות נכון ל-{t:%H:%M}</h1><p><a href='setup.html'>איך בונים את הקיצור באייפון</a></p>{''.join(sections)}</body></html>", encoding="utf-8")
 
 
 if __name__ == "__main__":
