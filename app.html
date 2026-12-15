@@ -1,0 +1,80 @@
+<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="כותרות"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><title>כותרות</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#111;color:#fff;font-family:system-ui,-apple-system;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 150px)}
+h1{font-size:20px;margin:4px 0 14px;color:#bbb;font-weight:500}
+button{font:inherit;color:inherit;border:0;border-radius:18px;cursor:pointer}
+.big{display:block;width:100%;padding:24px;font-size:28px;font-weight:700;margin-bottom:12px;background:#c62828}
+.site{display:flex;gap:10px;margin-bottom:12px}
+.site .play{flex:1;padding:22px;font-size:24px;font-weight:700;background:#2a2a2a;text-align:right}
+.site .more{width:76px;font-size:22px;background:#2a2a2a}
+.list{margin:-4px 0 14px}
+.h{display:block;width:100%;text-align:right;padding:16px;margin-bottom:8px;background:#1d1d1d;font-size:18px;line-height:1.35}
+.h small{display:block;color:#999;font-size:14px;margin-top:4px}
+.now{background:#3a1d1d!important;outline:2px solid #c62828}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid #333;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px)}
+#np{font-size:16px;color:#ddd;min-height:22px;margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctl{display:flex;gap:10px}#ctl button{flex:1;padding:18px;font-size:26px;background:#2a2a2a}
+#pick{display:none;margin-top:20px}#pick label{display:block;padding:16px;font-size:20px;background:#1d1d1d;border-radius:14px;margin-bottom:8px}
+#pick input{width:24px;height:24px;margin-left:10px;vertical-align:middle}
+.gear{background:none;color:#888;font-size:16px;padding:14px 0}
+</style></head><body>
+<h1 id="time">טוען…</h1>
+<button class="big" id="all">▶ הכול</button>
+<div id="sites"></div>
+<button class="gear" id="gear">⚙ בחירת אתרים</button>
+<div id="pick"></div>
+<div id="bar"><div id="np">בחרו מה לשמוע</div>
+<div id="ctl"><button id="prev">⏮</button><button id="pp">⏸</button><button id="next">⏭</button></div></div>
+<audio id="a" preload="auto"></audio>
+<script>
+const $=s=>document.querySelector(s), a=$("#a");
+let data, queue=[], pos=-1;
+const DEFAULT=["ynet","haaretz","maariv"];
+const mine=()=>JSON.parse(localStorage.sites||"null")||DEFAULT;
+const chosen=()=>data.sites.filter(s=>mine().includes(s.slug));
+
+function intro(s){return {mp3:s.intro,label:s.name}}
+function siteQueue(s){return [intro(s),...s.items.map(i=>({mp3:i.mp3,label:s.name+": "+i.title}))]}
+function play(q,start=0){queue=q;pos=start-1;next()}
+function next(){if(++pos>=queue.length){stop();return}load()}
+function prev(){pos=Math.max(0,pos-1);load()}
+function load(){const it=queue[pos];a.src=it.mp3;a.play();$("#np").textContent=it.label;$("#pp").textContent="⏸";mark(it.mp3)
+  if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:it.label,artist:"כותרות"})}
+function stop(){$("#np").textContent="נגמר";$("#pp").textContent="▶";mark("")}
+function mark(u){document.querySelectorAll("[data-mp3]").forEach(b=>b.classList.toggle("now",b.dataset.mp3===u))}
+a.onended=next;
+$("#next").onclick=next;$("#prev").onclick=prev;
+$("#pp").onclick=()=>{if(!queue.length)return;if(a.paused){a.play();$("#pp").textContent="⏸"}else{a.pause();$("#pp").textContent="▶"}};
+if("mediaSession" in navigator){navigator.mediaSession.setActionHandler("nexttrack",next);navigator.mediaSession.setActionHandler("previoustrack",prev)}
+$("#all").onclick=()=>play(chosen().flatMap(siteQueue));
+$("#gear").onclick=()=>{const p=$("#pick");p.style.display=p.style.display==="block"?"none":"block"};
+
+function render(){
+  const box=$("#sites");box.innerHTML="";
+  for(const s of chosen()){
+    const row=document.createElement("div");row.className="site";
+    row.innerHTML=`<button class="play">▶ ${s.name}</button><button class="more">☰</button>`;
+    const list=document.createElement("div");list.className="list";list.hidden=true;
+    s.items.forEach((i,n)=>{const b=document.createElement("button");b.className="h";b.dataset.mp3=i.mp3;
+      b.innerHTML=`${i.title}<small>${i.author||""}</small>`;b.onclick=()=>play([{mp3:i.mp3,label:s.name+": "+i.title}]);list.append(b)});
+    row.children[0].onclick=()=>play(siteQueue(s));
+    row.children[1].onclick=()=>list.hidden=!list.hidden;
+    box.append(row,list);
+  }
+  $("#pick").innerHTML=data.sites.map(s=>`<label><input type="checkbox" value="${s.slug}" ${mine().includes(s.slug)?"checked":""}>${s.name}</label>`).join("");
+  $("#pick").querySelectorAll("input").forEach(c=>c.onchange=()=>{
+    localStorage.sites=JSON.stringify([...$("#pick").querySelectorAll("input:checked")].map(x=>x.value));render();$("#pick").style.display="block"});
+}
+async function refresh(){
+  data=await (await fetch("data.json?t="+Date.now())).json();
+  $("#time").textContent="הכותרות נכון ל-"+data.time;render();
+}
+refresh();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&a.paused)refresh()});
+</script></body></html>

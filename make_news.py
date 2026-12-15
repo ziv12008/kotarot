@@ -58,30 +58,29 @@ async def build_site(slug, name, url, t):
     (OUT / f"{slug}.json").write_text(json.dumps({n[0]: u for n, u in zip(news, urls[1:])}, ensure_ascii=False), encoding="utf-8")
     rows = "".join(f"<p><b>{html.escape(ti)}</b><br>{html.escape(su)}<br><small>{html.escape(au)}</small><br>"
                    f"<audio controls preload='none' src='{slug}/{i}.mp3'></audio></p>" for i, (ti, su, au) in enumerate(news, 1))
-    return urls, f"<h2>{html.escape(name)}</h2>{rows}"
+    entry = {"slug": slug, "name": name, "intro": urls[0], "items": [{"title": ti, "sub": su, "author": au, "mp3": u} for (ti, su, au), u in zip(news, urls[1:])]}
+    return urls, entry, f"<h2>{html.escape(name)}</h2>{rows}"
 
 
 async def main():
     t = datetime.datetime.now(ZoneInfo("Asia/Jerusalem"))
     t -= datetime.timedelta(minutes=t.minute % 10, seconds=t.second)  # Dad's rule: at 6:27 say "6:20"
-    all_urls, sections = [], []
+    all_urls, sections, entries = [], [], []
     for slug, name, url in SITES:
         try:
-            urls, section = await build_site(slug, name, url, t)
+            urls, entry, section = await build_site(slug, name, url, t)
         except Exception as e:  # one broken site must not kill the others
             print(f"skip {slug}: {e}", file=sys.stderr)
             continue
         all_urls += urls
         sections.append(section)
+        entries.append(entry)
     if not sections:
         sys.exit("no site worked")
-    shutil.copy(Path(__file__).with_name("setup.html"), OUT / "setup.html")
+    for f in ("app.html", "manifest.json", "icon-180.png", "icon-512.png"):
+        shutil.copy(Path(__file__).with_name(f), OUT / ("index.html" if f == "app.html" else f))
     (OUT / "all.txt").write_text("\n".join(all_urls), encoding="utf-8")
-    (OUT / "index.html").write_text(
-        "<!doctype html><html dir='rtl' lang='he'><meta charset='utf-8'>"
-        "<meta name='viewport' content='width=device-width,initial-scale=1'><title>כותרות</title>"
-        "<body style='font-family:system-ui;max-width:600px;margin:auto;padding:16px'>"
-        f"<h1>הכותרות נכון ל-{t:%H:%M}</h1><p><a href='setup.html'>איך בונים את הקיצור באייפון</a></p>{''.join(sections)}</body></html>", encoding="utf-8")
+    (OUT / "data.json").write_text(json.dumps({"time": f"{t:%H:%M}", "sites": entries}, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":
